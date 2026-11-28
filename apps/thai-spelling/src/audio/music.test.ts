@@ -28,6 +28,7 @@ async function load() {
   const recorder = await import('./recorder')
   const session = await import('../session/lessonSession')
   const channel = await import('./music')
+  channel.setInLesson(true)
   return { audio, recorder, session, channel }
 }
 
@@ -50,6 +51,17 @@ describe('background music', () => {
 
     document.body.click()
     expect(music()).toMatchObject({ paused: false, loop: true, volume: 0.25 })
+  })
+  it('plays only inside a Lesson: silent on the picker, on when a Lesson opens, off again on leaving', async () => {
+    const { channel } = await load()
+    channel.setInLesson(false)
+    document.body.click()
+    expect(music()).toBeUndefined()
+
+    channel.setInLesson(true)
+    expect(music()!.paused).toBe(false)
+    channel.setInLesson(false)
+    expect(music()!.paused).toBe(true)
   })
   it('ducks to 0.06 within 200 ms while speech plays, and comes back up afterwards', async () => {
     const { audio } = await load()

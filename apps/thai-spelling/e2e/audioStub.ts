@@ -16,7 +16,7 @@ export type AudioStub = {
 }
 
 /** Replaces HTMLAudioElement and speechSynthesis with fakes that log what played. */
-function stubAudio(opts: StubOptions) {
+export function stubAudio(opts: StubOptions) {
   const stub: AudioStub = { log: [], music: null, opts, finish: () => {} }
   ;(window as unknown as { __audio: AudioStub }).__audio = stub
   const path = (src: string) => new URL(src, location.href).pathname
