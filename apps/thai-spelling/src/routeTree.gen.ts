@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminAudioRouteImport } from './routes/admin.audio'
 import { Route as LessonLessonIdStepRouteImport } from './routes/lesson.$lessonId.$step'
 import { Route as LessonLessonIdMapRouteImport } from './routes/lesson.$lessonId.map'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAudioRoute = AdminAudioRouteImport.update({
+  id: '/admin/audio',
+  path: '/admin/audio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LessonLessonIdStepRoute = LessonLessonIdStepRouteImport.update({
@@ -31,30 +37,40 @@ const LessonLessonIdMapRoute = LessonLessonIdMapRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin/audio': typeof AdminAudioRoute
   '/lesson/$lessonId/$step': typeof LessonLessonIdStepRoute
   '/lesson/$lessonId/map': typeof LessonLessonIdMapRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/audio': typeof AdminAudioRoute
   '/lesson/$lessonId/$step': typeof LessonLessonIdStepRoute
   '/lesson/$lessonId/map': typeof LessonLessonIdMapRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin/audio': typeof AdminAudioRoute
   '/lesson/$lessonId/$step': typeof LessonLessonIdStepRoute
   '/lesson/$lessonId/map': typeof LessonLessonIdMapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lesson/$lessonId/$step' | '/lesson/$lessonId/map'
+  fullPaths:
+    '/' | '/admin/audio' | '/lesson/$lessonId/$step' | '/lesson/$lessonId/map'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lesson/$lessonId/$step' | '/lesson/$lessonId/map'
-  id: '__root__' | '/' | '/lesson/$lessonId/$step' | '/lesson/$lessonId/map'
+  to: '/' | '/admin/audio' | '/lesson/$lessonId/$step' | '/lesson/$lessonId/map'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin/audio'
+    | '/lesson/$lessonId/$step'
+    | '/lesson/$lessonId/map'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminAudioRoute: typeof AdminAudioRoute
   LessonLessonIdStepRoute: typeof LessonLessonIdStepRoute
   LessonLessonIdMapRoute: typeof LessonLessonIdMapRoute
 }
@@ -66,6 +82,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/audio': {
+      id: '/admin/audio'
+      path: '/admin/audio'
+      fullPath: '/admin/audio'
+      preLoaderRoute: typeof AdminAudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lesson/$lessonId/$step': {
@@ -87,6 +110,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminAudioRoute: AdminAudioRoute,
   LessonLessonIdStepRoute: LessonLessonIdStepRoute,
   LessonLessonIdMapRoute: LessonLessonIdMapRoute,
 }
