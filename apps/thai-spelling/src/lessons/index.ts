@@ -29,7 +29,7 @@ const lessons: Readonly<Record<string, Lesson>> = {
 /** Every registered Lesson; scripts/gen-audio.sh reads its clips from these. */
 export const allLessons: readonly Lesson[] = Object.values(lessons)
 
-/** Where `/` and invalid lesson URLs land until there is a Lesson picker (#43). */
+/** Where an invalid lesson URL lands; `/` itself is the Lesson picker (#43). */
 export const DEFAULT_LESSON_ID = maeKong.id
 
 export function getLesson(lessonId: string): Lesson | undefined {
