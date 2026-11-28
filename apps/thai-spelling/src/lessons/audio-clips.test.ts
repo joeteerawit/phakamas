@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { audioClips } from './audio-clips'
+import {
+  audioClips,
+  clipCatalog,
+  DEFAULT_RATE,
+  DEFAULT_VOICE,
+  edgeRate,
+  resolveClip,
+  VOICES,
+  type AudioOverrides,
+} from './audio-clips'
+import overrides from './audio-overrides.json'
 import { allLessons } from './index'
 import { maeKom } from './mae-kom'
 import { maeKop } from './mae-kop'
@@ -133,5 +143,33 @@ describe('audioClips', () => {
   it('has no orphan mp3 that no Lesson AudioClip uses', () => {
     const used = everyClip.map((clip) => `/public/assets/audio/${clip.id}.mp3`)
     expect(mp3s.filter((path) => !used.includes(path))).toEqual([])
+  })
+})
+
+describe('audio overrides', () => {
+  const catalog = new Map(clipCatalog(allLessons).map((clip) => [clip.id, clip]))
+
+  it('fixes only clips that exist, with one part entry per spelling part', () => {
+    const bad = Object.entries(overrides as AudioOverrides).filter(([id, override]) => {
+      const clip = catalog.get(id)
+      if (!clip) return true
+      return override.parts !== undefined && override.parts.length !== (clip.spelling?.length ?? -1)
+    })
+    expect(bad.map(([id]) => id)).toEqual([])
+  })
+
+  it('layers a part over its clip over the defaults', () => {
+    const clip = catalog.get('spelling/ling')!
+    const resolved = resolveClip(clip, { rate: -40, parts: [{ rate: -10 }, {}, { voice: VOICES[1], text: 'งอ' }, {}] })
+    expect(resolved.parts).toEqual([
+      { text: 'ลอ', rate: -10, voice: DEFAULT_VOICE },
+      { text: 'อิ', rate: -40, voice: DEFAULT_VOICE },
+      { text: 'งอ', rate: -40, voice: VOICES[1] },
+      { text: 'ลิง', rate: -40, voice: DEFAULT_VOICE },
+    ])
+    const intro = catalog.get('intro')!
+    expect(resolveClip(intro)).toEqual({ id: 'intro', text: intro.text, rate: DEFAULT_RATE, voice: DEFAULT_VOICE })
+    expect(edgeRate(-25)).toBe('-25%')
+    expect(edgeRate(10)).toBe('+10%')
   })
 })

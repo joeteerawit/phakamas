@@ -16,6 +16,8 @@ const FADE_STEPS = 10
  * Turning music off only stops this channel: speech and recorder playback keep working.
  */
 let started = false
+/** Music belongs to the Lessons: the picker and other pages stay quiet (routes/__root.tsx sets this). */
+let inLesson = false
 let music: HTMLAudioElement | null = null
 let fade: ReturnType<typeof setInterval> | undefined
 
@@ -28,7 +30,7 @@ function sync() {
   const { status } = useAudio.getState()
   const recorder = useRecorder.getState()
   const micOpen = recorder.status === 'requesting' || recorder.status === 'recording'
-  if (!started || micOpen || !useLessonSession.getState().musicOn) {
+  if (!started || !inLesson || micOpen || !useLessonSession.getState().musicOn) {
     clearInterval(fade)
     music?.pause()
     return
@@ -57,6 +59,11 @@ function fadeTo(element: HTMLAudioElement, target: number) {
     element.volume = step >= FADE_STEPS ? target : from + ((target - from) * step) / FADE_STEPS
     if (step >= FADE_STEPS) clearInterval(fade)
   }, FADE_MS / FADE_STEPS)
+}
+
+export function setInLesson(value: boolean) {
+  inLesson = value
+  sync()
 }
 
 function start() {
